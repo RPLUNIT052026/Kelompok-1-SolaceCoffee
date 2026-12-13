@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solace Coffee — Lebih dari Sekadar Kopi</title>
+<link rel="icon" type="image/png" href="foto/favicon.png">
+<meta name="description" content="Solace Coffee, buka 24 jam di Langsa. Kopi artisan, makanan segar, dan suasana nyaman untuk nugas dan nongkrong.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+<style>
+/* ===== Hero: foto minuman + animasi ===== */
+.drink{position:relative}
+.pic-box{position:absolute;inset:0}
+.drink.tall .pic-box{inset:-4% 0 6% 0}
+/* es karamel: gambar sangat tinggi, dibatasi di dalam kotaknya supaya tidak menutupi minuman lain */
+.slot:nth-child(2) .drink.tall .pic-box{inset:0 18% 0 18%}
+.slot:not(.on) .drink.tall{transform:scale(.4)}
+.pic-box>.pic{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 92%;
+  animation:drinkFloat 5.5s ease-in-out infinite;will-change:transform;-webkit-user-drag:none;user-select:none}
+.slot:nth-child(2) .pic-box>.pic{animation-delay:-1.8s}
+.slot:nth-child(3) .pic-box>.pic{animation-delay:-3.6s}
+@keyframes drinkFloat{
+  0%,100%{transform:translateY(0) rotate(-1.4deg)}
+  50%{transform:translateY(-14px) rotate(1.4deg)}
+}
+/* muncul membal saat minuman jadi yang aktif */
+.slot.on .pic-box{animation:picPop 1s cubic-bezier(.22,1,.36,1)}
+@keyframes picPop{0%{transform:scale(.88) rotate(-4deg)}55%{transform:scale(1.05) rotate(1.5deg)}100%{transform:none}}
+
+/* uap panas (khusus latte) */
+.steam{position:absolute;left:50%;top:6%;width:30%;height:34%;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .8s}
+.slot.on .steam{opacity:1}
+.steam i{position:absolute;bottom:0;width:22%;height:100%;border-radius:50%;
+  background:linear-gradient(to top,rgba(255,255,255,.75),rgba(255,255,255,0));filter:blur(7px);
+  transform:translateY(30%) scaleY(.6);opacity:0;animation:steamUp 3.6s ease-in-out infinite}
+.steam i:nth-child(1){left:8%}
+.steam i:nth-child(2){left:40%;animation-delay:1.2s}
+.steam i:nth-child(3){left:70%;animation-delay:2.4s}
+@keyframes steamUp{
+  0%{opacity:0;transform:translateY(30%) translateX(0) scaleY(.6)}
+  30%{opacity:.85}
+  100%{opacity:0;transform:translateY(-55%) translateX(10px) scaleY(1.25)}
+}
+
+/* kilau bintang kecil di sekitar minuman */
+.drink::before,.drink::after{content:"";position:absolute;z-index:2;width:16px;height:16px;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#fff 0 22%,rgba(255,255,255,0) 24%),
+    conic-gradient(from 45deg,transparent 0 40%,#fff 40% 60%,transparent 60% 90%,transparent 100%);
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+  background-color:#fff;filter:drop-shadow(0 0 6px rgba(255,236,200,.9));animation:twinkle 3.2s ease-in-out infinite}
+.drink::before{left:12%;top:16%}
+.drink::after{right:10%;top:34%;width:12px;height:12px;animation-delay:1.4s}
+.slot:not(.on) .drink::before,.slot:not(.on) .drink::after{display:none}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .pic-box>.pic,.steam i,.drink::before,.drink::after,.slot.on .pic-box{animation:none!important}
+}
+</style>
+</head>
+<body class="page-landing">
+
+<!-- Sprite ikon & gradien (dipakai ulang oleh semua SVG) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gSaucer" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#FFFaf3"/><stop offset="1" stop-color="#E9D3BA"/></radialGradient>
+    <radialGradient id="gCup" cx="40%" cy="35%" r="80%"><stop offset="0" stop-color="#FFF6EA"/><stop offset="1" stop-color="#E7CFB3"/></radialGradient>
+    <radialGradient id="gCoffee" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#C98A55"/><stop offset="1" stop-color="#6B3A1E"/></radialGradient>
+    <radialGradient id="gIced" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#E9B27A"/><stop offset="1" stop-color="#9A5A2B"/></radialGradient>
+    <radialGradient id="gMatcha" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#A9CC6E"/><stop offset="1" stop-color="#5E8B34"/></radialGradient>
+    <radialGradient id="gGlass" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#F2DFC8" stop-opacity=".6"/></radialGradient>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16.5"/><path d="M8 3c-1 1.5 1 2.5 0 4M12 3c-1 1.5 1 2.5 0 4"/></symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 20h20"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.5 0 4 2 4 5"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-13 15"/><path d="M5 19c3-5 6-8 10-10"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-bean" viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="11" ry="16" transform="rotate(35 20 20)" fill="#4A2A18"/><path d="M12 31C18 22 22 18 28 9" stroke="#24120A" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ NAVBAR FLOATING PILL ============ -->
+<header class="nav-wrap">
+  <div class="nav-float">
+    <nav class="pill" id="pill" aria-label="Navigasi utama">
+      <a class="brand" href="#beranda"><img src="foto/logo.png" alt="Solace Coffee" style="height:44px;width:auto;display:block;flex:none"><span>Solace <em>Coffee</em></span></a>
+
+      <div class="links" id="links">
+        <span class="ind" aria-hidden="true"></span>
+        <a href="#beranda" class="active">Beranda</a>
+        <a href="#tentang">Tentang</a>
+        <a href="#menu">Menu</a>
+        <a href="#lokasi">Lokasi</a>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-ghost sm" href="index.html?auth=login&v=2">Masuk</a>
+        <a class="btn btn-primary sm" href="index.html?auth=daftar&v=2"><span>Daftar</span><svg class="ic arr"><use href="#i-arrow"/></svg></a>
+      </div>
+
+      <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false"><span></span><span></span></button>
+
+      <div class="mobile" id="mobile">
+        <div class="mobile-in">
+          <a href="#beranda">Beranda</a>
+          <a href="#tentang">Tentang</a>
+          <a href="#menu">Menu</a>
+          <a href="#lokasi">Lokasi</a>
+          <div class="m-actions">
+            <a class="btn btn-ghost" href="index.html?auth=login&v=2">Masuk</a>
+            <a class="btn btn-primary" href="index.html?auth=daftar&v=2"><span>Daftar</span><svg class="ic arr"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="beranda">
+  <div class="vanta-bg" id="vantaHero" aria-hidden="true"></div>
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow" data-reveal>Pengalaman Kopi Premium</p>
+      <h1 data-reveal>Lebih dari<br><span class="script">Sekadar Kopi</span></h1>
+      <p class="lead" data-reveal>Kopi artisan, makanan segar, dan suasana hangat. Buka 24 jam di Langsa, tempat pas untuk santai, nugas, dan ngobrol.</p>
+      <div class="cta-row" data-reveal>
+        <a class="btn btn-primary lg" href="#menu" data-magnetic><span>Lihat Menu</span><svg class="ic arr"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost lg" href="#lokasi" data-magnetic><svg class="ic"><use href="#i-pin"/></svg><span>Cari Lokasi</span></a>
+      </div>
+      <ul class="chips" data-reveal>
+        <li><svg class="ic"><use href="#i-cup"/></svg><span>Kopi<br>Spesial</span></li>
+        <li><svg class="ic"><use href="#i-fork"/></svg><span>Makanan<br>Segar</span></li>
+        <li><svg class="ic"><use href="#i-laptop"/></svg><span>Ramah<br>Nugas</span></li>
+        <li><svg class="ic"><use href="#i-users"/></svg><span>Suasana<br>Nyaman</span></li>
+      </ul>
+    </div>
+
+    <!-- Minuman berputar -->
+    <div class="stage" id="stage" aria-roledescription="carousel" aria-label="Minuman andalan">
+      <div class="halo"></div>
+      <svg class="bean b-1"><use href="#i-bean"/></svg>
+      <svg class="bean b-2"><use href="#i-bean"/></svg>
+      <svg class="bean b-3"><use href="#i-bean"/></svg>
+      <svg class="bean b-4"><use href="#i-bean"/></svg>
+
+      <div class="ring" id="ring">
+        <!-- 1. Latte -->
+        <div class="slot" data-name="Cappuccino" data-tag="Lembut &amp; creamy"><div class="wrap"><div class="drink">
+          <div class="pic-box"><img class="pic" src="foto/hero-latte.webp?v=2" alt="Cappuccino" width="900" height="776" decoding="async"></div>
+          <span class="steam" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div></div></div>
+
+        <!-- 2. Iced caramel -->
+        <div class="slot" data-name="Caramel Swirl Frappe" data-tag="Manis &amp; menyegarkan"><div class="wrap"><div class="drink tall">
+          <div class="pic-box"><img class="pic" src="foto/hero-caramel.webp?v=2" alt="Caramel Swirl Frappe" width="452" height="1100" decoding="async"></div>
+        </div></div></div>
+
+        <!-- 3. Matcha -->
+        <div class="slot" data-name="Matcha Latte" data-tag="Segar &amp; earthy"><div class="wrap"><div class="drink tall">
+          <div class="pic-box"><img class="pic" src="foto/hero-matcha.webp?v=2" alt="Matcha Latte" width="900" height="872" decoding="async"></div>
+        </div></div></div>
+      </div>
+
+      <div class="caption"><b id="capName">Cappuccino</b><span id="capTag">Lembut &amp; creamy</span></div>
+      <div class="ctrl">
+        <button id="prev" aria-label="Sebelumnya"><svg class="ic" style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
+        <div class="dots" id="dots"></div>
+        <button id="next" aria-label="Berikutnya"><svg class="ic"><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE MENU (dari API) ============ -->
+<section class="mq" id="marquee" aria-label="Pilihan menu" hidden>
+  <div class="mq-row" id="mqRow1"></div>
+  <div class="mq-row rev" id="mqRow2"></div>
+</section>
+
+<!-- ============ MINUMAN ANDALAN (dari API) ============ -->
+<section class="sig" id="signature">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <h2>Minuman Andalan</h2><i class="line"></i>
+      <a class="more" href="#menu">Lihat Semua Menu <svg class="ic"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="sig-row" id="sigRow"></div>
+  </div>
+</section>
+
+<!-- ============ TENTANG ============ -->
+<section class="about" id="tentang">
+  <div class="wrap about-grid">
+    <div class="about-art" data-reveal>
+      <figure class="about-photo">
+        <img src="foto/tentang.jpg" alt="Suasana Solace Coffee dengan kursi kayu, tanaman hijau, dan secangkir latte" width="735" height="490" loading="lazy">
+        <figcaption class="photo-badge"><b>Buka 24 jam</b><span>Gampong Jawa, Langsa</span></figcaption>
+      </figure>
+      <svg class="bean b-5"><use href="#i-bean"/></svg><svg class="bean b-6"><use href="#i-bean"/></svg>
+    </div>
+    <div class="about-copy" data-reveal>
+      <p class="eyebrow">Solace Coffee</p>
+      <h2>Kafe Modern untuk Pecinta Kopi</h2>
+      <p>Kami meracik kopi premium, makanan lezat, dan ruang yang hangat untuk setiap momen. Kopi dibuat perlahan, tempat duduknya nyaman, dan kamu boleh lama-lama menyelesaikan tugas.</p>
+      <a class="btn btn-primary lg" href="#menu" data-magnetic><span>Jelajahi Menu</span><svg class="ic arr"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KEUNGGULAN ============ -->
+<section class="perks">
+  <ul class="perks-in" data-reveal>
+    <li><svg class="ic"><use href="#i-leaf"/></svg><b>Biji Pilihan</b><span>Kopi berkualitas, diseduh segar</span></li>
+    <li><svg class="ic"><use href="#i-cup"/></svg><b>Barista Andal</b><span>Diracik dengan teliti</span></li>
+    <li><svg class="ic"><use href="#i-fork"/></svg><b>Bahan Segar</b><span>Makanan dan minuman berkualitas</span></li>
+    <li><svg class="ic"><use href="#i-users"/></svg><b>Ruang Nyaman</b><span>Buka 24 jam, santai dan terhubung</span></li>
+  </ul>
+</section>
+
+<!-- ============ MENU LENGKAP (dari API) ============ -->
+<section id="menu" class="menu">
+  <div class="wrap">
+    <div class="head" data-reveal><h2>Daftar Menu</h2><i class="line"></i></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="menuGrid"><div class="empty-msg">Memuat menu...</div></div>
+  </div>
+</section>
+
+<!-- ============ LOKASI ============ -->
+<section id="lokasi" class="loc">
+  <div class="wrap loc-grid">
+    <div class="map-box" data-reveal>
+      <iframe title="Peta lokasi Solace Coffee" src="https://maps.google.com/maps?q=4.4717694%2C97.9664525&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div class="loc-info" data-reveal>
+      <h2>Kunjungi Kami</h2>
+      <ul>
+        <li><svg class="ic"><use href="#i-pin"/></svg><span>FXC8+PH6, Gampong Jawa, Kec. Langsa Kota, Kota Langsa, Aceh 24375</span></li>
+        <li><svg class="ic"><use href="#i-cup"/></svg><span>Buka 24 jam, setiap hari</span></li>
+        <li><svg class="ic"><use href="#i-fork"/></svg><span>Perkiraan harga Rp 25.000–50.000 per orang</span></li>
+        <li><svg class="ic"><use href="#i-users"/></svg><span>Telepon: 0852-6099-4179</span></li>
+      </ul>
+      <a class="btn btn-primary lg" href="https://maps.google.com/maps?q=4.4717694%2C97.9664525" target="_blank" rel="noopener" data-magnetic><span>Buka di Google Maps</span><svg class="ic arr"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <a class="brand" href="#beranda"><img src="foto/logo.png" alt="Solace Coffee" style="height:56px;width:auto;display:block;flex:none;background:#FFF8F0;border-radius:16px;padding:4px 8px"><span>Solace <em>Coffee</em></span></a>
+    <p>&copy; 2026 Solace Coffee. Dibuat dengan tenang, disajikan dengan hangat.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
+<script src="landing.js?v=3"></script>
+</body>
+</html>

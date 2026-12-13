@@ -1,0 +1,6 @@
+*
+!.gitignore
+!menu/
+menu/*
+!menu/.gitkeep
+

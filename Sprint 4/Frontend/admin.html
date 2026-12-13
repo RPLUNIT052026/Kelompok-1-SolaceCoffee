@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel Admin - Solace Coffee</title>
+<link rel="icon" type="image/png" href="foto/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
+
+<style>
+/* ===== Tambahan tampilan admin (mengikuti gaya landing page) ===== */
+.admin-head{margin-bottom:26px}
+.admin-head h1{font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.01em;color:var(--brown)}
+.admin-head p{margin-top:6px;font-size:14.5px;color:var(--muted)}
+.page-admin .panel{border-radius:28px}
+.page-admin .panel h3{font-family:var(--f-head)}
+.page-admin .tabs{margin-bottom:22px}
+
+/* kotak unggah media */
+.drop{position:relative;display:block;padding:22px;border:2px dashed rgba(180,87,31,.45);border-radius:22px;
+  background:linear-gradient(135deg,#FFF8F0,#FBEBDA);cursor:pointer;
+  transition:border-color .25s,background .25s,transform .35s var(--ease),box-shadow .35s}
+.drop:hover,.drop:focus-visible{outline:none;border-color:var(--caramel);box-shadow:0 14px 28px -18px rgba(180,87,31,.7)}
+.drop.drag{border-color:var(--caramel);background:#FDE9D0;transform:scale(1.01)}
+.drop-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--brown-2)}
+.drop-empty svg{width:42px;height:42px;color:var(--caramel)}
+.drop-empty b{font-size:15px;color:var(--brown)}
+.drop-empty span{font-size:12.5px;color:var(--muted);max-width:46ch}
+.drop.has-file .drop-empty{display:none}
+.prev-media{flex:none;width:150px;height:150px;border-radius:20px;overflow:hidden;background:#F3E0CB;box-shadow:0 12px 24px -14px rgba(59,36,24,.6)}
+.prev-media img,.prev-media video{width:100%;height:100%;object-fit:cover;display:block}
+#mPreview{display:flex;flex-direction:column;gap:14px}
+.drop.has-file #mPreview{flex-direction:row;align-items:center}
+.prev-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.prev-info b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--brown)}
+.prev-info span{font-size:13px;color:var(--muted)}
+
+/* thumbnail tabel */
+.thumb-wrap{position:relative;width:64px;height:64px}
+.thumb{width:64px;height:64px;object-fit:cover;border-radius:16px;display:block;background:#F3E0CB;box-shadow:0 8px 16px -10px rgba(59,36,24,.6)}
+.thumb-kosong{display:grid;place-items:center;color:var(--muted)}
+.thumb-tag{position:absolute;left:4px;bottom:4px;padding:1px 7px;border-radius:99px;font:600 9.5px var(--f-body);letter-spacing:.05em;color:#fff;background:rgba(59,36,24,.82)}
+table.data td b{color:var(--brown);font-weight:600}
+@media (max-width:600px){.drop.has-file #mPreview{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body class="page-app page-admin">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16.5"/><path d="M8 3c-1 1.5 1 2.5 0 4M12 3c-1 1.5 1 2.5 0 4"/></symbol></defs>
+</svg>
+
+<header class="nav-wrap">
+  <div class="nav-float">
+    <nav class="pill" id="pill" aria-label="Navigasi admin">
+      <a class="brand" href="landing.html"><img src="foto/logo.png" alt="Solace Coffee" style="height:44px;width:auto;display:block;flex:none"><span>Solace <em>Admin</em></span></a>
+      <div class="nav-right">
+        <div class="auth-area" id="authArea"></div>
+        <a class="btn" href="landing.html">Ke website</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <div class="admin-head">
+      <p class="eyebrow">Panel Admin</p>
+      <h1>Kelola <span class="script">Solace Coffee</span></h1>
+      <p>Atur menu, pantau pesanan, dan verifikasi voucher pelanggan.</p>
+    </div>
+    <!-- UC-02 Login (admin) -->
+    <div id="loginBox" class="panel">
+      <h2 style="font-size:22px;margin-bottom:14px">Masuk sebagai admin</h2>
+      <div id="loginError"></div>
+      <div class="field"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email"></div>
+      <div class="field"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password"></div>
+      <button class="confirm-btn" id="loginBtn" onclick="adminLogin()">Masuk</button>
+    </div>
+
+    <div id="panel" style="display:none">
+      <div class="tabs">
+        <button class="tab active" id="tabMenu" onclick="showTab('menu')">Kelola Menu</button>
+        <button class="tab" id="tabPesanan" onclick="showTab('pesanan')">Daftar Pesanan</button>
+      </div>
+
+      <!-- UC-08 Kelola Data Menu -->
+      <div id="viewMenu">
+        <div class="panel">
+          <h3 id="formTitle" style="margin-bottom:12px">Tambah menu</h3>
+          <div id="menuMsg"></div>
+          <input type="hidden" id="mId">
+          <div class="form-grid">
+            <div class="field"><label for="mNama">Nama menu</label><input id="mNama"></div>
+            <div class="field"><label for="mKategori">Kategori</label>
+              <select id="mKategori"><option>Kopi</option><option>Non-Kopi</option><option>Snack</option><option>Makanan Berat</option><option>Dessert</option></select></div>
+            <div class="field"><label for="mHarga">Harga (Rp)</label><input id="mHarga" type="number" min="0" step="500"></div>
+            <div class="field full"><label for="mDeskripsi">Deskripsi</label><input id="mDeskripsi"></div>
+            <div class="field full"><label>Foto / GIF / video menu</label>
+              <input id="mGambar" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" hidden>
+              <div class="drop" id="mDrop" tabindex="0" role="button" aria-label="Pilih file media menu">
+                <div class="drop-empty">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                  <b>Klik atau seret file ke sini</b>
+                  <span>Gambar (JPG, PNG, WEBP), GIF, atau video (MP4, WEBM). Gambar &amp; GIF maks. 5 MB, video maks. 6 MB.</span>
+                </div>
+                <div id="mPreview"></div>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-solid" id="mSimpan" onclick="simpanMenu()">Simpan</button>
+          <button class="btn" onclick="resetForm()">Batal</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data"><thead><tr><th>Gambar</th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Deskripsi</th><th>Aksi</th></tr></thead><tbody id="menuRows"></tbody></table>
+        </div>
+      </div>
+
+      <!-- UC-09 Lihat Daftar Pesanan dan UC-10 Ubah Status Pesanan -->
+      <div id="viewPesanan" style="display:none">
+        <div id="orderMsg"></div>
+        <div class="panel">
+          <h3>Verifikasi QR voucher kasir</h3>
+          <p class="sub-label">Pindai QR voucher pelanggan dengan kamera. Voucher yang valid hanya dapat digunakan satu kali sebelum masa berlakunya habis.</p>
+          <div id="voucherMsg"></div>
+          <input id="voucherCode" type="hidden">
+          <div class="row-actions">
+            <button class="btn btn-solid" id="voucherScanBtn" onclick="startVoucherScanner()">Scan dengan kamera</button>
+            <button class="btn" id="voucherRedeemBtn" onclick="redeemVoucher()" style="display:none">Verifikasi dan gunakan</button>
+            <button class="btn" id="voucherStopBtn" onclick="stopVoucherScanner()" style="display:none">Tutup kamera</button>
+          </div>
+          <video id="voucherVideo" playsinline muted style="display:none;width:100%;max-width:420px;margin-top:12px;border-radius:18px"></video>
+        </div>
+        <div class="table-wrap">
+          <table class="data"><thead><tr><th>No.</th><th>Waktu</th><th>Pelanggan</th><th>Pesanan</th><th>Total</th><th>Pembayaran</th><th>Status</th><th>Ubah status</th></tr></thead><tbody id="orderRows"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<script src="jsqr.js?v=1"></script>
+<script src="admin.js?v=media-3"></script>
+<script src="nav.js?v=2"></script>
+</body>
+</html>

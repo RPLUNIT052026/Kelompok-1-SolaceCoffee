@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solace Coffee - Pesan</title>
+<link rel="icon" type="image/png" href="foto/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
+
+
+<style>
+/* ===== Badge angka keranjang (diperjelas) ===== */
+.cart-btn{overflow:visible !important}
+.cart-btn::before,.cart-btn::after{display:none !important}
+.cart-btn .cart-count{
+  position:absolute !important;top:-9px !important;right:-9px !important;z-index:5;
+  min-width:26px;height:26px;padding:0 7px;box-sizing:border-box;
+  display:flex !important;align-items:center;justify-content:center;
+  border-radius:999px;border:3px solid #FFF8F0;
+  background:linear-gradient(135deg,#E5483A,#C0281C) !important;
+  color:#fff !important;font:700 14px/1 Poppins,system-ui,sans-serif !important;
+  box-shadow:0 6px 14px -4px rgba(192,40,28,.85);pointer-events:none;
+  text-shadow:0 1px 1px rgba(0,0,0,.25);
+}
+.cart-btn .cart-count.zero{display:none !important}
+
+/* ===== Gelembung notifikasi di atas tombol Tambah ===== */
+.tk-pop{position:absolute;z-index:99999;display:flex;align-items:flex-start;gap:8px;width:max-content;max-width:230px;
+  padding:10px 14px;border-radius:14px;background:rgba(59,36,24,.97);color:#FFF3E2;
+  font:500 13px/1.4 Poppins,system-ui,sans-serif;box-shadow:0 14px 30px -10px rgba(42,24,16,.7);
+  opacity:0;transform:translateY(6px) scale(.95);transition:opacity .25s,transform .35s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.tk-pop.show{opacity:1;transform:none}
+.tk-pop .tk{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;
+  background:linear-gradient(135deg,#4C8A4A,#2F6B3A)}
+.tk-pop::after{content:"";position:absolute;left:var(--ax,50%);bottom:-6px;width:12px;height:12px;
+  background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.tk-pop.down::after{bottom:auto;top:-6px}
+</style>
+</head>
+<script>
+(function () {
+  var grid = document.getElementById('menuGrid');
+  if (!grid) return;
+  var re = /\.(mp4|webm)(\?.*)?$/i;
+  function fix() {
+    grid.querySelectorAll('img').forEach(function (img) {
+      var src = img.getAttribute('src') || '';
+      if (!re.test(src)) return;
+      var v = document.createElement('video');
+      v.className = img.className;
+      v.src = src;
+      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      img.replaceWith(v);
+      if (v.play) v.play().catch(function () {});
+    });
+  }
+  new MutationObserver(fix).observe(grid, { childList: true, subtree: true });
+  fix();
+})();
+</script>
+<body class="page-app">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16.5"/><path d="M8 3c-1 1.5 1 2.5 0 4M12 3c-1 1.5 1 2.5 0 4"/></symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.5 0 4 2 4 5"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav-wrap">
+  <div class="nav-float">
+    <nav class="pill" id="pill" aria-label="Navigasi utama">
+      <a class="brand" href="landing.html"><img src="foto/logo.png" alt="Solace Coffee" style="height:44px;width:auto;display:block;flex:none"><span>Solace <em>Coffee</em></span></a>
+      <div class="links" id="links">
+        <span class="ind" aria-hidden="true"></span>
+        <a href="#beranda" class="active">Beranda</a>
+        <a href="#menu">Menu</a>
+        <a href="#pesanan" id="navPesanan" style="display:none">Riwayat Pesanan</a>
+        <a href="#lokasi">Lokasi</a>
+      </div>
+      <div class="nav-right">
+        <div class="auth-area" id="authArea"></div>
+        <button class="cart-btn" id="cartBtn" onclick="openDrawer()" style="display:none" aria-label="Buka keranjang" title="Keranjang"><svg class="ic"><use href="#i-cart"/></svg><span class="cart-count" id="cartCount">0</span></button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero" id="beranda">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="in">
+    <p class="eyebrow">Pesan Online</p>
+    <h1>Nugas pelan,<br><span class="script">kopi jalan.</span></h1>
+    <p class="lead">Buka 24 jam di Langsa. Pilih menu favoritmu, masukkan ke keranjang, lalu bayar dengan mudah.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary lg" href="#menu"><span>Lihat Menu</span><svg class="ic arr"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost lg" href="#lokasi"><svg class="ic"><use href="#i-pin"/></svg><span>Lokasi</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="menu" class="menu">
+  <div class="wrap">
+    <div class="section-head"><h2>Daftar menu</h2><p class="sub-label">Pilih menu lalu buka keranjang untuk memesan.</p></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="menuGrid"><div class="empty-msg">Memuat menu...</div></div>
+  </div>
+</section>
+
+<section id="pesanan" style="display:none;padding:20px 0 70px">
+  <div class="wrap">
+    <div class="section-head"><h2>Riwayat pesanan</h2></div>
+    <div id="orders"></div>
+  </div>
+</section>
+
+<section id="lokasi" class="loc">
+  <div class="wrap loc-grid">
+    <div class="map-box">
+      <iframe title="Peta lokasi Solace Coffee" src="https://maps.google.com/maps?q=4.4717694%2C97.9664525&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div class="loc-info">
+      <h2>Kunjungi Kami</h2>
+      <ul>
+        <li><svg class="ic"><use href="#i-pin"/></svg><span>FXC8+PH6, Gampong Jawa, Kec. Langsa Kota, Kota Langsa, Aceh 24375</span></li>
+        <li><svg class="ic"><use href="#i-cup"/></svg><span>Buka 24 jam, setiap hari</span></li>
+        <li><svg class="ic"><use href="#i-fork"/></svg><span>Perkiraan harga Rp 25.000–50.000 per orang</span></li>
+        <li><svg class="ic"><use href="#i-users"/></svg><span>Telepon: 0852-6099-4179</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <a class="brand" href="landing.html"><img src="foto/logo.png" alt="Solace Coffee" style="height:56px;width:auto;display:block;flex:none;background:#FFF8F0;border-radius:16px;padding:4px 8px"><span>Solace <em>Coffee</em></span></a>
+    <p>&copy; 2026 Solace Coffee. Dibuat dengan tenang, disajikan dengan hangat.</p>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head"><h3>Keranjang</h3><button onclick="closeDrawer()" aria-label="Tutup">&times;</button></div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-foot">
+    <div class="total-row"><span>Total</span><span id="totalPrice">Rp 0</span></div>
+    <button class="checkout-btn" id="checkoutBtn" onclick="checkout()" disabled>Checkout</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<script src="payment.js?v=1"></script>
+<script src="app.js?v=auth-4"></script>
+<script src="nav.js?v=2"></script>
+
+<!-- Notifikasi gelembung di atas tombol "Tambah" (tidak memakai cart-sheet.js) -->
+<script>
+(function () {
+  var pop, popTimer;
+
+  function badgeNum() {
+    var el = document.getElementById('cartCount');
+    if (!el) return null;
+    var n = parseInt(el.textContent, 10);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function showPop(btn) {
+    if (pop) pop.remove();
+    clearTimeout(popTimer);
+
+    pop = document.createElement('div');
+    pop.className = 'tk-pop';
+    pop.setAttribute('role', 'status');
+    pop.innerHTML = '<span class="tk">✓</span><span>Pesanan telah ditambahkan, silakan cek keranjang</span>';
+    document.body.appendChild(pop);
+
+    var r = btn.getBoundingClientRect();
+    var w = pop.offsetWidth, h = pop.offsetHeight;
+    var sx = window.scrollX, sy = window.scrollY;
+
+    // posisi horizontal: tengah tombol, tidak keluar layar
+    var left = r.left + sx + r.width / 2 - w / 2;
+    left = Math.max(sx + 8, Math.min(left, sx + window.innerWidth - w - 8));
+    pop.style.left = left + 'px';
+    pop.style.setProperty('--ax', (r.left + sx + r.width / 2 - left) + 'px');
+
+    // posisi vertikal: di atas tombol (kalau tidak muat, di bawahnya)
+    if (r.top - h - 12 < 100) {
+      pop.classList.add('down');
+      pop.style.top = (r.bottom + sy + 12) + 'px';
+    } else {
+      pop.style.top = (r.top + sy - h - 12) + 'px';
+    }
+
+    requestAnimationFrame(function () { pop.classList.add('show'); });
+    var current = pop;
+    popTimer = setTimeout(function () {
+      current.classList.remove('show');
+      setTimeout(function () { current.remove(); }, 300);
+    }, 2500);
+  }
+
+  // Handler lama (addToCart + cek login) tetap jalan; gelembung muncul hanya jika angka badge keranjang bertambah.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.add-btn, [onclick*="addToCart"]');
+    if (!b) return;
+    var before = badgeNum();
+    setTimeout(function () {
+      var after = badgeNum();
+      if (after === null || before === null || after > before) showPop(b);
+    }, 300);
+  }, true);
+})();
+</script>
+</body>
+</html>
